@@ -47,7 +47,7 @@ step "I am logged out from :subpath" do |subpath|
     expect(page).to have_content "Log into leihs"
   when "/lending"
     visit subpath
-    expect(page).to have_current_path("/lending/sign-in", ignore_query: true)
+    expect(page).to have_current_path("/sign-in", ignore_query: true)
   else
     raise
   end
