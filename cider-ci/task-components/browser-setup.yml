@@ -5,7 +5,7 @@ scripts:
 
 
   integration-tests-setup-geckodriver:
-    exclusive_executor_resource: asdf-geckodriver
+    exclusive_executor_resource: geckodriver-setup
     timeout: 5 Minutes
     body: |
       #!/usr/bin/env bash
@@ -15,7 +15,7 @@ scripts:
 
 
   integration-tests-setup-firefox:
-    exclusive_executor_resource: asdf-firefox
+    exclusive_executor_resource: firefox-setup
     timeout: 5 Minutes
     body: |
       #!/usr/bin/env bash
