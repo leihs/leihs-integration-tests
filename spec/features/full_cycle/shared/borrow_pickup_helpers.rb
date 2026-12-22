@@ -18,10 +18,41 @@ def expect_borrow_pool_pickup_locations_section(visible:, location_name: nil, de
   end
 end
 
-def add_model_to_borrow_cart(model, pickup_location: nil)
+def open_borrow_order_dialog(model)
   visit "/borrow/models/#{model.id}"
   click_on "Add item"
   wait_until { page.has_button?("Add", wait: 15) }
+end
+
+def fill_borrow_order_dates(user, from:, to:)
+  {"From" => from, "Until" => to}.each do |label, date|
+    fill_in label, with: ""
+    fill_in label, with: Locales.format_date(date, user)
+  end
+  send_keys :tab
+end
+
+def borrow_dialog_add_button
+  find("button", text: "Add", exact_text: true)
+end
+
+def expect_borrow_order_availability(model, user, from:, to:, available:)
+  open_borrow_order_dialog(model)
+  fill_borrow_order_dates(user, from:, to:)
+  within(find_ui_section(title: "Time span")) do
+    if available
+      expect(page).to have_no_css(".invalid-feedback")
+    else
+      expect(page).to have_css(".invalid-feedback", text: "not available")
+    end
+  end
+  button = borrow_dialog_add_button
+  disabled = button.disabled? || button[:class].to_s.split.include?("disabled")
+  expect(disabled).to be !available
+end
+
+def add_model_to_borrow_cart(model, user:, pickup_location: nil, from: nil, to: nil)
+  open_borrow_order_dialog(model)
 
   if pickup_location
     select(pickup_location, from: "Pickup location")
@@ -29,7 +60,8 @@ def add_model_to_borrow_cart(model, pickup_location: nil)
     expect(page).not_to have_select("Pickup location")
   end
 
-  click_on "Add"
+  fill_borrow_order_dates(user, from:, to:) if from && to
+  borrow_dialog_add_button.click
   if page.has_button?("OK", wait: 5)
     click_on "OK"
   end

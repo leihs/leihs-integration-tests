@@ -7,6 +7,9 @@ feature "full cycle pickup locations" do
   let(:pul_a_description) { "Ground floor workshop" }
   let(:pul_b_description) { "Basement studio" }
   let(:main_location_name) { "Main Warehouse" }
+  let(:buffer_days) { 2 }
+  let(:pickup_date) { Date.today + 10.days }
+  let(:return_date) { pickup_date + 1.day }
 
   scenario "admin config, inventory, borrow pools, order, and legacy lending" do
     set_default_locale(default_locale)
@@ -52,8 +55,8 @@ feature "full cycle pickup locations" do
     set_alternative_pickup_locations(@pool,
       enabled: true,
       default_name: main_location_name,
-      transfer_buffer_before: 0,
-      transfer_buffer_after: 0)
+      transfer_buffer_before: buffer_days,
+      transfer_buffer_after: buffer_days)
     sign_out
 
     sign_in_as @inventory_manager, @pool
@@ -71,8 +74,12 @@ feature "full cycle pickup locations" do
     expect(page).not_to have_content(pul_b_name)
     expect(page).not_to have_content(pul_b_description)
 
-    add_model_to_borrow_cart(@model_a, pickup_location: pul_a_name)
-    add_model_to_borrow_cart(@model_b, pickup_location: nil)
+    add_model_to_borrow_cart(@model_a,
+      user: @customer,
+      pickup_location: pul_a_name,
+      from: pickup_date,
+      to: return_date)
+    add_model_to_borrow_cart(@model_b, user: @customer, pickup_location: nil)
 
     order_title = Faker::Lorem.unique.sentence
     @customer_order = submit_borrow_cart_order(order_title)
@@ -98,5 +105,24 @@ feature "full cycle pickup locations" do
     visit_legacy_hand_over(@pool, @customer)
     expect_legacy_hand_over_pickup_location(@model_a, location_name: pul_a_name, present: true)
     expect_legacy_hand_over_pickup_location(@model_b, location_name: pul_a_name, present: false)
+    sign_out
+
+    # transfer buffers of the PUL A reservation also block main location bookings
+    @other_customer = FactoryBot.create(:user)
+    FactoryBot.create(:access_right,
+      role: :customer,
+      user: @other_customer,
+      inventory_pool: @pool)
+
+    sign_in_as @other_customer
+    {
+      pickup_date - 3.days => true,
+      pickup_date - 1.day => false,
+      return_date + 1.day => false,
+      return_date + 3.days => true
+    }.each do |date, available|
+      expect_borrow_order_availability(@model_a, @other_customer,
+        from: date, to: date, available:)
+    end
   end
 end
