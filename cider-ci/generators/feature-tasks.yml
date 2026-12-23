@@ -273,6 +273,16 @@
   environment_variables:
     FEATURE_NAME: "Initial admin Create initial admin 01"
     FEATURE: './spec/features/initial_admin.feature[1:1:1]'
+'./spec/features/instance_banner_spec.rb[1:1]':
+  name: "Instance banner 01"
+  environment_variables:
+    FEATURE_NAME: "Instance banner 01"
+    FEATURE: './spec/features/instance_banner_spec.rb[1:1]'
+'./spec/features/instance_banner_spec.rb[1:2]':
+  name: "Instance banner 02"
+  environment_variables:
+    FEATURE_NAME: "Instance banner 02"
+    FEATURE: './spec/features/instance_banner_spec.rb[1:2]'
 './spec/features/inventory/group_manager_inventory_list_spec.rb[1:1]':
   name: "Inventory list read-only pool (group_manager) 01"
   environment_variables:
