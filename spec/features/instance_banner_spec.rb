@@ -27,11 +27,15 @@ feature "Instance banner" do
 
   def sign_in
     visit "/sign-in"
-    fill_in "user", with: user.email
-    find('button[type="submit"]').click
-    fill_in "password", with: "password"
-    find('button[type="submit"]').click
-    wait_until { current_path != "/sign-in" }
+    within(".ui-form-signin") do
+      fill_in "user", with: user.email
+      find('button[type="submit"]').click
+    end
+    within(".ui-form-signin") do
+      fill_in "password", with: "password"
+      find('button[type="submit"]').click
+    end
+    wait_until { !current_path.start_with?("/sign-in") }
   end
 
   def expect_banner(path)
